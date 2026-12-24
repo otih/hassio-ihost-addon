@@ -57,3 +57,19 @@ Or click:
 ## License
 
 MIT — like upstream. See [LICENSE](./LICENSE).
+
+## AI involvement and liability
+
+Parts of this repository (documentation, CI workflows, build recipes,
+the Zigbee2MQTT Dockerfile) were created or modified with AI
+assistance. Every change is reviewed and CI-verified (build, Trivy
+gate, SBOM/provenance attestations), but AI-generated code can
+contain errors that review misses.
+
+This fork is provided under the MIT License **as is, without warranty
+of any kind** — see [LICENSE](./LICENSE). The maintainer accepts no
+liability for damages, data loss, or security incidents. You remain
+responsible for what you install on your own hardware, for operating
+your Home Assistant instance, and for your network controls
+(isolation, egress filtering). Verify apps and images before deploying
+them in security-relevant environments.
