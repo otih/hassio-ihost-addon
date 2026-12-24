@@ -3,7 +3,7 @@ name: Build Z2M addon image
 on:
   push:
     branches: [master]
-    paths: ['hassio-ihost-zigbee2mqtt/**']
+    paths: ['hassio-ihost-zigbee2mqtt/**', '.github/workflows/build-z2m.yml']
   pull_request:
     paths: ['hassio-ihost-zigbee2mqtt/**']
   workflow_dispatch:
