@@ -110,6 +110,7 @@ jobs:
         if: github.event_name != 'pull_request'
         run: |
           trivy image \
+            --platform linux/arm/v7 \
             --vuln-type os \
             --severity HIGH,CRITICAL \
             --ignore-unfixed \
