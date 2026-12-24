@@ -4,6 +4,9 @@ Repo: iHost-Open-Source-Project/hassio-ihost-addon
 Fork: otih/hassio-ihost-addon
 Stand: nach trivy-CVE-Scan der veröffentlichten Images (Z2M: 152/7 CRITICAL,
 Matter Bridge: 1438/43, Flasher: 32/1)
+Terminologie: HA 2026.2 nennt Add-ons „apps" — PR-Texte nutzen die
+neue offizielle Bezeichnung (contributors-Glossar: im Text „app", in
+Code/Config bleibt „addon").
 
 ---------------------------------------------------------------------
 
@@ -14,18 +17,18 @@ Titel: docs: add PRIVACY.md and SECURITY.md documenting network endpoints
 Body:
 
 During a security review of this repository (config audit plus static
-analysis of the published ghcr.io images) I mapped which add-on
+analysis of the published ghcr.io images) I mapped which app
 communicates with which network endpoints. I am sharing the result as
 documentation so other users can configure firewall allow-lists before
 installing.
 
 Adds two files:
 
-- **PRIVACY.md** — per-add-on list of outbound endpoints
+- **PRIVACY.md** — per-app list of outbound endpoints
   (eWeLink Smart Home → coolkit.cc/.cn cloud APIs incl. WebSocket
   dispatcher and CMS service; Dongle Flasher → firmware metadata from
   this org's GitHub repo; Z2M → local only, optional jsdelivr CSS in the
-  onboarding UI; local-only add-ons called out as such), plus update
+  onboarding UI; local-only apps called out as such), plus update
   endpoints (ghcr.io) and hardening recommendations.
 - **SECURITY.md** — basic security policy (responsible disclosure via
   GitHub security advisories) with a pointer to PRIVACY.md.
@@ -41,14 +44,13 @@ Titel: feat: release Zigbee2MQTT version 2.14.4-1
 
 Body:
 
-Bumps the Zigbee2MQTT add-on from 2.6.3-1 to 2.14.4-1, the current
+Bumps the Zigbee2MQTT app from 2.6.3-1 to 2.14.4-1, the current
 upstream release (zigbee2mqtt/hassio-zigbee2mqtt), and adds the
 corresponding CHANGELOG entry.
 
 Motivation (Trivy scan of the currently published armv7 image
 2.6.3-1): 152 HIGH/CRITICAL findings, including 7 CRITICAL in
 runtime-relevant libraries:
-
 - OpenSSL CVE-2026-31789 (heap buffer overflow, libssl3/libcrypto3)
 - socat CVE-2026-56123 (heap overflow / RCE via SOCKS5; socat is
   exposed as the serial-over-TCP bridge on port 8485)
@@ -80,7 +82,7 @@ The Dongle Flasher currently requests `full_access: true` plus
 the host (all devices, the host filesystem path map, and no MAC
 enforcement).
 
-Looking at what the add-on actually needs:
+Looking at what the app actually needs:
 
 - Serial/USB access to the dongles → covered by `uart: true` +
   `udev: true`
