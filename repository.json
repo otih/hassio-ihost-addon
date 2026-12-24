@@ -1,5 +1,5 @@
 {
-    "name": "iHost Open Source Project",
-    "url": "https://github.com/iHost-Open-Source-Project/hassio-ihost-addon",
-    "maintainer": "cubeDeveloper <cube@coolkit.cn>"
+    "name": "iHost Add-ons (hardened fork)",
+    "url": "https://github.com/otih/hassio-ihost-addon",
+    "maintainer": "Fabian Fingerle <fabian@fabian-fingerle.de>"
 }

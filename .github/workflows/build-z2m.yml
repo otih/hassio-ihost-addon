@@ -1,0 +1,86 @@
+name: Build Z2M addon image
+
+on:
+  push:
+    branches: [master]
+    paths: ['hassio-ihost-zigbee2mqtt/**']
+  pull_request:
+    paths: ['hassio-ihost-zigbee2mqtt/**']
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@29d346f53faba4053433138e286328db870a1c893 # v3.4.0
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@e468171a9de216ec08956ac3ada2f0791b6bd435 # v3.11.1
+
+      - name: Login to GHCR
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@5e57f1f39d4034d60aa4ae81e8b67a21c0f8cfed # v3.5.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build (PR, no push)
+        if: github.event_name == 'pull_request'
+        uses: docker/build-push-action@263435318d21b8e681c14492fe4d3591070c5f09 # v6.18.0
+        with:
+          context: hassio-ihost-zigbee2mqtt
+          platforms: linux/arm/v7
+          build-args: |
+            BUILD_ARCH=armv7
+          push: false
+          load: true
+          tags: ihost-z2m-pr:local
+
+      - name: Vulnerability gate - OS layer (must be clean, exit 1 on findings)
+        if: github.event_name == 'pull_request'
+        uses: aquasecurity/trivy-action@c2b1083b5b9d9e4dc2ee2c637654c8b2ff2a0009 # v0.33.1
+        with:
+          image-ref: ihost-z2m-pr:local
+          scan-type: 'image'
+          pkg-types: 'os'
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+
+      - name: Build and push (master)
+        if: github.event_name != 'pull_request'
+        uses: docker/build-push-action@263435318d21b8e681c14492fe4d3591070c5f09 # v6.18.0
+        with:
+          context: hassio-ihost-zigbee2mqtt
+          platforms: linux/arm/v7
+          build-args: |
+            BUILD_ARCH=armv7
+          push: true
+          sbom: true
+          provenance: mode=max
+          tags: "ghcr.io/${{ github.repository_owner }}/hassio-ihost-zigbee2mqtt-armv7:master"
+
+      - name: Vulnerability gate - OS layer (published image)
+        if: github.event_name != 'pull_request'
+        uses: aquasecurity/trivy-action@c2b1083b5b9d9e4dc2ee2c637654c8b2ff2a0009 # v0.33.1
+        with:
+          image-ref: "ghcr.io/${{ github.repository_owner }}/hassio-ihost-zigbee2mqtt-armv7:master"
+          scan-type: 'image'
+          pkg-types: 'os'
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+
+      # npm-layer findings (Z2M's own lockfile) are tracked by the weekly
+      # scan.yml instead of failing every build — the fork cannot fix
+      # upstream's lockfile without diverging from the release.

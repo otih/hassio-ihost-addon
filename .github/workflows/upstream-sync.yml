@@ -1,0 +1,44 @@
+name: Upstream sync
+
+# Keeps this fork close to iHost-Open-Source-Project/hassio-ihost-addon.
+# Upstream changes land as an auto-PR; conflicts fail the run and must
+# be resolved manually (small, targeted fork changes keep that rare).
+on:
+  schedule:
+    - cron: '30 4 * * 1'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout fork
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: master
+          fetch-depth: 0
+
+      - name: Fetch upstream
+        run: |
+          git remote add upstream https://github.com/iHost-Open-Source-Project/hassio-ihost-addon.git
+          git fetch upstream master
+
+      - name: Create sync branch
+        run: |
+          git config user.name "otih-bot"
+          git config user.email "hermes@fabian-fingerle.de"
+          git checkout -b upstream-sync/auto
+          MERGE_RESULT=$(git merge upstream/master --no-edit)
+          echo "$MERGE_RESULT"
+          if echo "$MERGE_RESULT" | grep -q "Automatic merge failed"; then
+            echo "CONFLICT detected - manual resolution required"
+            exit 1
+          fi
+
+      - name: Push sync branch
+        run: git push origin upstream-sync/auto

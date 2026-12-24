@@ -1,0 +1,9 @@
+build_from:
+  armv7: alpine:3.22
+  aarch64: alpine:3.22
+  amd64: alpine:3.22
+args:
+  BASHIO_VERSION: "0.17.5"
+  S6_OVERLAY_VERSION: "3.2.1.0"
+  Z2M_VERSION: "2.14.4"
+  NODEJS_VERSION: "24.22.1"

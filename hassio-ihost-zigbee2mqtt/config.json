@@ -1,6 +1,6 @@
 {
   "name": "Zigbee2MQTT",
-  "version": "2.6.3-1",
+  "version": "2.14.4-2",
   "slug": "zigbee2mqtt",
   "description": "Use your ZigBee devices without the vendor's bridge or gateway",
   "breaking_versions": [
@@ -85,5 +85,5 @@
     "watchdog": "str?",
     "force_onboarding": "bool?"
   },
-  "image": "ghcr.io/ihost-open-source-project/hassio-ihost-zigbee2mqtt-{arch}"
+  "image": "ghcr.io/otih/hassio-ihost-zigbee2mqtt-{arch}"
 }

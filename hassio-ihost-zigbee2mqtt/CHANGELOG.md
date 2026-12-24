@@ -1,3 +1,12 @@
+## 2.14.4-2 (fork)
+
+-   Rebuilt as an open Dockerfile in this fork (alpine 3.22, bashio 0.17.5,
+    s6-overlay 3.2.1.0, Node.js 24) — replaces the prebuilt image.
+-   Updated Zigbee2MQTT to version [`2.14.4`](https://github.com/Koenkk/zigbee2mqtt/releases/tag/2.14.4)
+    (was 2.6.3-1; includes adapter stability and security fixes).
+-   Built with SBOM + provenance attestations and a CI Trivy gate
+    (HIGH/CRITICAL fail the build).
+
 ## 2.6.3-1
 - Updated Zigbee2MQTT to version [`2.6.3`](https://github.com/Koenkk/zigbee2mqtt/releases/tag/2.6.3)
 
