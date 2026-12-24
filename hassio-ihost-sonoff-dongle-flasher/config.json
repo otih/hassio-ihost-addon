@@ -20,8 +20,6 @@
     "hassio_role": "admin",
     "hassio_api": true,
     "kernel_modules": true,
-    "full_access": true,
-    "apparmor": false,
     "gpio": true,
     "privileged": ["SYS_ADMIN", "SYS_MODULE", "SYS_RAWIO", "SYS_RESOURCE"],
     "map": [

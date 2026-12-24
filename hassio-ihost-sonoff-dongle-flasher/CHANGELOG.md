@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+-   Removed `full_access` and re-enabled AppArmor (`apparmor: false` dropped). The add-on keeps UART/udev/GPIO access and the four explicitly listed capabilities (`SYS_ADMIN`, `SYS_MODULE`, `SYS_RAWIO`, `SYS_RESOURCE`), which cover the internal iHost MG21 GPIO bootloader/reset. This reduces the container's access from full host access to the minimum required for flashing.
+
 ## 1.4.0
 
 ### Added
