@@ -46,16 +46,33 @@ jobs:
           load: true
           tags: ihost-z2m-pr:local
 
+      - name: Install Trivy (official apt repo, pinned)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y wget gnupg
+          wget -qO - https://get.trivy.dev/deb/public.key | \
+            gpg --dearmor | sudo tee /usr/share/keyrings/trivy.gpg > /dev/null
+          echo "deb [signed-by=/usr/share/keyrings/trivy.gpg] https://get.trivy.dev/deb generic main" | \
+            sudo tee /etc/apt/sources.list.d/trivy.list
+          sudo apt-get update
+          TRIVY_VERSION="0.69.3"
+          if apt-cache madison trivy | grep -q "$TRIVY_VERSION"; then
+            sudo apt-get install -y "trivy=$TRIVY_VERSION"
+          else
+            echo "[WARN] $TRIVY_VERSION nicht gefunden, installiere latest"
+            sudo apt-get install -y trivy
+          fi
+          trivy --version
+
       - name: Vulnerability gate - OS layer (must be clean, exit 1 on findings)
         if: github.event_name == 'pull_request'
-        uses: aquasecurity/trivy-action@b6643a29fecd7f34b3597bc6acb0a98b03d33ff8 # v0.33.1
-        with:
-          image-ref: ihost-z2m-pr:local
-          scan-type: 'image'
-          vuln-type: os
-          severity: HIGH,CRITICAL
-          ignore-unfixed: true
-          exit-code: '1'
+        run: |
+          trivy image \
+            --vuln-type os \
+            --severity HIGH,CRITICAL \
+            --ignore-unfixed \
+            --exit-code 1 \
+            ihost-z2m-pr:local
 
       - name: Build and push (master)
         if: github.event_name != 'pull_request'
@@ -70,16 +87,34 @@ jobs:
           provenance: mode=max
           tags: "ghcr.io/${{ github.repository_owner }}/hassio-ihost-zigbee2mqtt-armv7:master"
 
+      - name: Install Trivy (official apt repo, pinned)
+        if: github.event_name != 'pull_request'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y wget gnupg
+          wget -qO - https://get.trivy.dev/deb/public.key | \
+            gpg --dearmor | sudo tee /usr/share/keyrings/trivy.gpg > /dev/null
+          echo "deb [signed-by=/usr/share/keyrings/trivy.gpg] https://get.trivy.dev/deb generic main" | \
+            sudo tee /etc/apt/sources.list.d/trivy.list
+          sudo apt-get update
+          TRIVY_VERSION="0.69.3"
+          if apt-cache madison trivy | grep -q "$TRIVY_VERSION"; then
+            sudo apt-get install -y "trivy=$TRIVY_VERSION"
+          else
+            echo "[WARN] $TRIVY_VERSION nicht gefunden, installiere latest"
+            sudo apt-get install -y trivy
+          fi
+          trivy --version
+
       - name: Vulnerability gate - OS layer (published image)
         if: github.event_name != 'pull_request'
-        uses: aquasecurity/trivy-action@b6643a29fecd7f34b3597bc6acb0a98b03d33ff8 # v0.33.1
-        with:
-          image-ref: "ghcr.io/${{ github.repository_owner }}/hassio-ihost-zigbee2mqtt-armv7:master"
-          scan-type: 'image'
-          vuln-type: os
-          severity: HIGH,CRITICAL
-          ignore-unfixed: true
-          exit-code: '1'
+        run: |
+          trivy image \
+            --vuln-type os \
+            --severity HIGH,CRITICAL \
+            --ignore-unfixed \
+            --exit-code 1 \
+            "ghcr.io/${{ github.repository_owner }}/hassio-ihost-zigbee2mqtt-armv7:master"
 
       # npm-layer findings (Z2M's own lockfile) are tracked by the weekly
       # scan.yml instead of failing every build — the fork cannot fix

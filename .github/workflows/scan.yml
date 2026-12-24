@@ -35,15 +35,33 @@ jobs:
       - name: Checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
+      - name: Install Trivy (official apt repo, pinned)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y wget gnupg
+          wget -qO - https://get.trivy.dev/deb/public.key | \
+            gpg --dearmor | sudo tee /usr/share/keyrings/trivy.gpg > /dev/null
+          echo "deb [signed-by=/usr/share/keyrings/trivy.gpg] https://get.trivy.dev/deb generic main" | \
+            sudo tee /etc/apt/sources.list.d/trivy.list
+          sudo apt-get update
+          TRIVY_VERSION="0.69.3"
+          if apt-cache madison trivy | grep -q "$TRIVY_VERSION"; then
+            sudo apt-get install -y "trivy=$TRIVY_VERSION"
+          else
+            echo "[WARN] $TRIVY_VERSION nicht gefunden, installiere latest"
+            sudo apt-get install -y trivy
+          fi
+          trivy --version
+
       - name: Run Trivy
         id: trivy
-        uses: aquasecurity/trivy-action@b6643a29fecd7f34b3597bc6acb0a98b03d33ff8 # v0.33.1
-        with:
-          image-ref: ${{ matrix.image }}
-          severity: HIGH,CRITICAL
-          ignore-unfixed: true
-          format: 'sarif'
-          output: 'trivy-${{ matrix.name }}.sarif'
+        run: |
+          trivy image \
+            --severity HIGH,CRITICAL \
+            --ignore-unfixed \
+            --format sarif \
+            --output "trivy-${{ matrix.name }}.sarif" \
+            "${{ matrix.image }}"
 
       - name: Count findings
         id: count
