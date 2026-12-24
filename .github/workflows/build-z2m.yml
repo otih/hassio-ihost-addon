@@ -52,7 +52,7 @@ jobs:
         with:
           image-ref: ihost-z2m-pr:local
           scan-type: 'image'
-          pkg-types: 'os'
+          vuln-type: os
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: '1'
@@ -76,7 +76,7 @@ jobs:
         with:
           image-ref: "ghcr.io/${{ github.repository_owner }}/hassio-ihost-zigbee2mqtt-armv7:master"
           scan-type: 'image'
-          pkg-types: 'os'
+          vuln-type: os
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: '1'
