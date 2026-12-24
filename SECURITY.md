@@ -33,3 +33,25 @@ unresolved vulnerabilities publicly.
   environment.
 - See [PRIVACY.md](PRIVACY.md) for the network endpoints each app
   communicates with.
+
+## AI involvement
+
+Parts of this repository (documentation, CI workflows, build recipes)
+were created or modified with the help of AI tools. All AI output is
+reviewed before merging, but automated assistance can introduce errors
+that human review does not catch. Judge every change like any other
+third-party contribution.
+
+## Liability
+
+This repository is provided under the MIT License, **as is, without
+warranty of any kind**. The maintainers and contributors — human or AI
+assisted — accept no liability for damages, data loss, or security
+incidents arising from its use. Each user is responsible for:
+
+- Reviewing apps before installing them in a security-relevant
+  environment
+- Operating their own Home Assistant instance, including network
+  isolation and egress controls
+- Verifying that apps and images match their expectations before
+  deployment
