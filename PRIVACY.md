@@ -1,15 +1,15 @@
 # Privacy & Network Endpoints
 
-This document lists the network endpoints each add-on in this repository
+This document lists the network endpoints each app in this repository
 communicates with, so users can make informed decisions and configure
 firewall rules (allow-lists / DNS block-lists) before installing.
 
-It was compiled by static inspection of the add-on configurations, the
+It was compiled by static inspection of the app configurations, the
 build recipes in this repository, and the published container images.
 
 ## Summary
 
-| Add-on | Cloud access by design | Internet access at runtime |
+| App | Cloud access by design | Internet access at runtime |
 |---|---|---|
 | eWeLink Smart Home | **Yes** (eWeLink cloud) | Yes |
 | eWeLink Remote Gateway | No | No (local only) |
@@ -18,14 +18,14 @@ build recipes in this repository, and the published container images.
 | SONOFF Dongle Flasher | No | Yes (firmware metadata from GitHub) |
 | Zigbee2MQTT | No | Optional (CDN stylesheet in onboarding UI) |
 
-All other add-ons in this repository (ESPHome, Matter Server, Node-RED,
+All other apps in this repository (ESPHome, Matter Server, Node-RED,
 OpenThread Border Router, Silicon Labs Multiprotocol, SSH) are builds of
 well-known upstream projects; see their respective documentation for
 endpoints.
 
 ## eWeLink Smart Home
 
-This add-on is a cloud bridge. It cannot work without Internet access.
+This app is a cloud bridge. It cannot work without Internet access.
 
 Outbound connections (region-dependent):
 
@@ -41,7 +41,7 @@ Outbound connections (region-dependent):
 - Connectivity checks against `1.1.1.1`, `www.cloudflare.com`,
   `www.apple.com`, `connectivitycheck.gstatic.com`
 
-Credentials: the add-on stores your eWeLink account access/refresh
+Credentials: the app stores your eWeLink account access/refresh
 tokens in its data directory.
 
 ## SONOFF Dongle Flasher
@@ -59,7 +59,7 @@ tokens in its data directory.
 
 ## eWeLink Remote Gateway / iHost Hardware Control / Matter Bridge
 
-No outbound Internet endpoints found. These add-ons communicate with:
+No outbound Internet endpoints found. These apps communicate with:
 the Supervisor API, the MQTT broker, and local Bluetooth/Z-Wave/Zigbee
 hardware.
 
@@ -69,9 +69,9 @@ If you run Home Assistant in a restricted network:
 
 1. Allow DNS and (for eWeLink Smart Home) the coolkit.cc/.cn endpoints
    above.
-2. Add-on images are pulled from `ghcr.io` and
+2. App images are pulled from `ghcr.io` and
    `pkg-containers.githubusercontent.com`.
 3. Consider a default-deny egress rule for the Home Assistant host and
-   monitor the log — any add-on update that introduces new endpoints
+   monitor the log — any app update that introduces new endpoints
    will then surface in the firewall log instead of silently phoning
    home.
