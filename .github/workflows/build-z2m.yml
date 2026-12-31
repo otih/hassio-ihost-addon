@@ -16,6 +16,16 @@ jobs:
     permissions:
       contents: read
       packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: armv7
+            platform: linux/arm/v7
+          - arch: aarch64
+            platform: linux/arm64
+          - arch: amd64
+            platform: linux/amd64
     steps:
       - name: Checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -34,14 +44,29 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # Publish the addon version tag next to :master so the HA Supervisor
+      # can install the version the config.json manifest references. One arch
+      # tag per matrix entry; the GHCR package must be public for anonymous
+      # supervisor pulls (see visibility step below).
+      - name: Compute tags
+        id: tags
+        run: |
+          REPO="ghcr.io/${{ github.repository_owner }}/hassio-ihost-zigbee2mqtt-${{ matrix.arch }}"
+          TAGS="${REPO}:master"
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            VERSION="$(python3 -c "import json; print(json.load(open('hassio-ihost-zigbee2mqtt/config.json'))['version'])")"
+            TAGS="${TAGS},${REPO}:${VERSION}"
+          fi
+          echo "tags=${TAGS}" >> "$GITHUB_OUTPUT"
+
       - name: Build (PR, no push)
         if: github.event_name == 'pull_request'
         uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6.18.0
         with:
           context: hassio-ihost-zigbee2mqtt
-          platforms: linux/arm/v7
+          platforms: ${{ matrix.platform }}
           build-args: |
-            BUILD_ARCH=armv7
+            BUILD_ARCH=${{ matrix.arch }}
           push: false
           load: true
           tags: ihost-z2m-pr:local
@@ -79,43 +104,45 @@ jobs:
         uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6.18.0
         with:
           context: hassio-ihost-zigbee2mqtt
-          platforms: linux/arm/v7
+          platforms: ${{ matrix.platform }}
           build-args: |
-            BUILD_ARCH=armv7
+            BUILD_ARCH=${{ matrix.arch }}
           push: true
           sbom: true
           provenance: mode=max
-          tags: "ghcr.io/${{ github.repository_owner }}/hassio-ihost-zigbee2mqtt-armv7:master"
-
-      - name: Install Trivy (official apt repo, pinned)
-        if: github.event_name != 'pull_request'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y wget gnupg
-          wget -qO - https://get.trivy.dev/deb/public.key | \
-            gpg --dearmor | sudo tee /usr/share/keyrings/trivy.gpg > /dev/null
-          echo "deb [signed-by=/usr/share/keyrings/trivy.gpg] https://get.trivy.dev/deb generic main" | \
-            sudo tee /etc/apt/sources.list.d/trivy.list
-          sudo apt-get update
-          TRIVY_VERSION="0.69.3"
-          if apt-cache madison trivy | grep -q "$TRIVY_VERSION"; then
-            sudo apt-get install -y "trivy=$TRIVY_VERSION"
-          else
-            echo "[WARN] $TRIVY_VERSION nicht gefunden, installiere latest"
-            sudo apt-get install -y trivy
-          fi
-          trivy --version
+          tags: "${{ steps.tags.outputs.tags }}"
 
       - name: Vulnerability gate - OS layer (published image)
         if: github.event_name != 'pull_request'
         run: |
           trivy image \
-            --platform linux/arm/v7 \
+            --platform ${{ matrix.platform }} \
             --vuln-type os \
             --severity HIGH,CRITICAL \
             --ignore-unfixed \
             --exit-code 1 \
-            "ghcr.io/${{ github.repository_owner }}/hassio-ihost-zigbee2mqtt-armv7:master"
+            "ghcr.io/${{ github.repository_owner }}/hassio-ihost-zigbee2mqtt-${{ matrix.arch }}:master"
+
+      # The HA Supervisor pulls addon images WITHOUT login. Private GHCR
+      # packages break the install with 403 denied, so the package must be
+      # public. This step mirrors the visibility setting on every publish
+      # (idempotent). Needs a PAT with write:packages as PACKAGES_ADMIN_TOKEN;
+      # without it the step only prints the manual TODO. continue-on-error
+      # keeps the build green either way.
+      - name: Set GHCR package visibility to public
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        run: |
+          if [ -z "${{ secrets.PACKAGES_ADMIN_TOKEN }}" ]; then
+            echo "[INFO] PACKAGES_ADMIN_TOKEN not set - skipping visibility step."
+            echo "[TODO] Open https://github.com/otih?tab=packages -> hassio-ihost-zigbee2mqtt-${{ matrix.arch }} -> Package settings -> Change visibility -> Public (once, manually)."
+            exit 0
+          fi
+          curl -sSf -X PATCH \
+            -H "Authorization: Bearer ${{ secrets.PACKAGES_ADMIN_TOKEN }}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/user/packages/container/hassio-ihost-zigbee2mqtt-${{ matrix.arch }}/visibility" \
+            -d '{"visibility":"public"}'
 
       # npm-layer findings (Z2M's own lockfile) are tracked by the weekly
       # scan.yml instead of failing every build — the fork cannot fix

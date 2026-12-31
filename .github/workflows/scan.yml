@@ -18,7 +18,11 @@ jobs:
       matrix:
         include:
           # Rebuilt by this fork's CI (build-z2m.yml)
-          - name: zigbee2mqtt (fork build)
+          - name: zigbee2mqtt-aarch64 (fork build)
+            image: "ghcr.io/${{ github.repository_owner }}/hassio-ihost-zigbee2mqtt-aarch64:master"
+          - name: zigbee2mqtt-amd64 (fork build)
+            image: "ghcr.io/${{ github.repository_owner }}/hassio-ihost-zigbee2mqtt-amd64:master"
+          - name: zigbee2mqtt-armv7 (fork build)
             image: "ghcr.io/${{ github.repository_owner }}/hassio-ihost-zigbee2mqtt-armv7:master"
           # Closed-source iHost images consumed as-is (pin + monitor)
           - name: matter-bridge
