@@ -74,6 +74,11 @@
 ## [Unreleased]
 
 - Mount addon specific configuration into the addon container (`/addon_config`)
+- Build for aarch64 and amd64 in addition to armv7 and declare all three
+  architectures in the addon manifest (fixes the app showing up greyed out
+  on amd64/aarch64 hosts).
+- Publish the addon version tag (e.g. `2.14.4-2`) next to `:master` so the
+  HA Supervisor can install the version referenced in the manifest.
 
 ## 1.40.2-1
 
