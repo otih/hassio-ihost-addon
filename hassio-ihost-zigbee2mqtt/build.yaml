@@ -5,5 +5,5 @@ build_from:
 args:
   BASHIO_VERSION: "0.17.5"
   S6_OVERLAY_VERSION: "3.2.1.0"
-  Z2M_VERSION: "2.14.4"
+  Z2M_VERSION: "2.15.0"
   NODEJS_VERSION: "24.22.1"
