@@ -1,3 +1,11 @@
+## 2.15.0-1 (fork)
+
+-   Updated Zigbee2MQTT to version [`2.15.0`](https://github.com/Koenkk/zigbee2mqtt/releases/tag/2.15.0)
+    (was 2.14.4; transaction response API for device set/get commands,
+    many converter updates). The previously tracked npm-layer findings
+    (tar CVE-2026-59873, cross-spawn CVE-2026-137199) are resolved —
+    neither package appears in the 2.15.0 lockfile anymore.
+
 ## 2.14.4-2 (fork)
 
 -   Rebuilt as an open Dockerfile in this fork (alpine 3.22, bashio 0.17.5,
